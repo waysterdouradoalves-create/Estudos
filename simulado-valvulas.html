@@ -14,6 +14,7 @@
   --accent:#1d5fa6; --accent-ink:#ffffff; --hl:#f2b705; --hl-ink:#1b1400;
   --ok:#1d7f46; --okbg:#e5f4ea; --no:#b7342a; --nobg:#fbe9e7;
   --lv0:#2c8455; --lv1:#1d6fb8; --lv2:#b8740a; --lv3:#b3322a;
+  --t0:#1d6fb8; --t1:#c0392b; --t2:#2c8455; --t3:#a86a00;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -22,12 +23,14 @@
   --bg:#10161d; --panel:#18212b; --panel2:#1e2834; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2c3846;
   --accent:#62a6ee; --accent-ink:#0b1520; --hl:#f2c230; --hl-ink:#1b1400;
   --ok:#55c487; --okbg:#173326; --no:#f07468; --nobg:#3a1d1b;
-  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468; color-scheme:dark}}
+  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468;
+  --t0:#62a6ee; --t1:#f07468; --t2:#5cc68a; --t3:#e3a43a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10161d; --panel:#18212b; --panel2:#1e2834; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2c3846;
   --accent:#62a6ee; --accent-ink:#0b1520; --hl:#f2c230; --hl-ink:#1b1400;
   --ok:#55c487; --okbg:#173326; --no:#f07468; --nobg:#3a1d1b;
-  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468; color-scheme:dark}
+  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468;
+  --t0:#62a6ee; --t1:#f07468; --t2:#5cc68a; --t3:#e3a43a; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:20px 48px}
@@ -134,6 +137,47 @@ details.sum summary{padding:12px 18px;cursor:pointer;font-family:var(--display);
 .hist div span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
 footer{font-size:.82rem;color:var(--muted);max-width:70ch}
 
+/* jogo em equipes */
+.modes{align-self:flex-start}
+.modes button{padding:9px 16px;font-weight:600}
+.rules{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:4px;max-width:68ch}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.names input{font:inherit;padding:9px 11px;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:5px;background:var(--panel);color:var(--ink);width:100%}
+.names input:focus{outline:none;border-color:var(--c)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.team{background:var(--panel);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.team.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.team .tn{font-family:var(--display);font-size:1.15rem;text-transform:uppercase;color:var(--c);font-weight:700;overflow-wrap:anywhere}
+.team .ts{font-family:var(--display);font-size:2.6rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.team .th{font-size:.78rem;color:var(--muted)}
+.team.pop .ts{animation:pop .6s ease}
+@keyframes pop{40%{transform:scale(1.25);color:var(--c)}}
+.boardwrap{overflow-x:auto;padding-bottom:4px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(108px,1fr));gap:8px;min-width:580px}
+.bh{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:flex-end;padding:0 2px 2px;line-height:1.3}
+.tile{min-height:78px;border-radius:5px;border:1.5px solid var(--c);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .15s}
+.tile b{font-family:var(--display);font-size:2rem;line-height:1;color:var(--c)}
+.tile small{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile:hover{background:var(--c)}
+.tile:hover b,.tile:hover small{color:var(--panel)}
+.tile.used{border-style:dashed;background:var(--panel2);font-size:.78rem;color:var(--c);font-weight:600;text-align:center;padding:4px;overflow-wrap:anywhere}
+.banner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.banner h2{font-size:1.6rem;text-transform:uppercase}
+.timer{display:flex;align-items:center;gap:10px}
+.timer .tr{flex:1;height:12px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.timer .tr i{display:block;height:100%;background:var(--c);transition:width 1s linear}
+.timer .sec{font-family:var(--mono);font-size:1.2rem;min-width:3.5ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--c)}
+.game .qtext{font-size:1.32rem}
+.game .opt{font-size:1.06rem;padding:12px 14px}
+.opt.off{opacity:.32;text-decoration:line-through}
+.numrow.big input{font-size:1.3rem;width:11rem}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rk{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:5px;padding:10px 14px}
+.rk .pos{font-family:var(--display);font-size:1.9rem;font-weight:700;color:var(--c)}
+.rk .nm{font-family:var(--display);font-size:1.3rem;font-weight:700;text-transform:uppercase;overflow-wrap:anywhere}
+.rk .sc{font-family:var(--display);font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.winner{font-family:var(--display);font-size:clamp(1.8rem,6vw,2.8rem);text-transform:uppercase;color:var(--c);line-height:1.05}
+
 @media (max-width:560px){
   .levels{grid-template-columns:1fr}
   .score{grid-template-columns:1fr}
@@ -155,9 +199,14 @@ footer{font-size:.82rem;color:var(--muted);max-width:70ch}
     <div>
       <div class="tag">FV-101 · DN 50 / PN 16 · WCB · 4–20 mA</div>
       <h1>Simulado de Válvulas de Controle</h1>
-      <p class="sub">Questões do nível fácil ao muito difícil sobre como especificar uma válvula: acessórios, posicionador, atuador, corpo, gravações, normas, curvas de vazão e falha de ar.</p>
+      <p class="sub">Jogo de equipe contra equipe e simulado individual, do nível fácil ao muito difícil, sobre como especificar uma válvula: acessórios, posicionador, atuador, corpo, gravações, normas, curvas de vazão e falha de ar.</p>
     </div>
   </header>
+
+  <nav class="seg modes" aria-label="Modo">
+    <button data-view="game" aria-pressed="true">Jogo em equipes</button>
+    <button data-view="solo" aria-pressed="false">Simulado individual</button>
+  </nav>
 
   <main id="app"></main>
 
@@ -651,7 +700,267 @@ function finish(){
   R=null;window.scrollTo({top:0});
 }
 
-renderStart();
+/* ============================ JOGO EM EQUIPES ============================
+   Tabuleiro tema × nível. Acertou: pontos do nível. Errou ou o tempo acabou:
+   a próxima equipe pode responder valendo metade. Cada equipe tem 1 ajuda 50/50. */
+const COLS=[
+  {n:'Acessórios e posicionador',t:['acess']},
+  {n:'Atuador e corpo',t:['atuad','corpo']},
+  {n:'Processo e especificação',t:['proc','espec']},
+  {n:'Dimensões, materiais e normas',t:['dim','constr']},
+  {n:'Vazão e falha de ar',t:['caract','segur']}
+];
+const PTS=[100,200,300,500];
+const TCOL=['var(--t0)','var(--t1)','var(--t2)','var(--t3)'];
+const DEFN=['Equipe Azul','Equipe Vermelha','Equipe Verde','Equipe Amarela'];
+const GKEY='jogoEquipesValvulas_v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gs=(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'{}')}catch(e){return {}}})();
+let gcfg=Object.assign({n:2,names:DEFN.slice(),time:45,sound:true},gs.gcfg||{});
+let G=gs.G||null, C=null, timer=null, view='game', popTeam=null;
+const gpersist=()=>{try{localStorage.setItem(GKEY,JSON.stringify({gcfg,G}))}catch(e){}};
+const gameOpen=()=>G&&G.tiles.some(t=>!t.used);
+
+let AC=null;
+function sound(kind){
+  if(!gcfg.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={ok:[523,659,784],no:[311,233],tick:[988]}[kind];
+    seq.forEach((f,i)=>{const t=AC.currentTime+i*.11,o=AC.createOscillator(),g=AC.createGain();
+      o.type=kind==='no'?'square':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='no'?.06:.14,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(kind==='tick'?.07:.22));
+      o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.25)});
+  }catch(e){}
+}
+
+function setView(v){
+  stopTimer();C=null;R=null;confirmOpen=false;view=v;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  if(v==='solo')renderStart();else if(gameOpen())renderBoard();else renderSetup();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+function renderSetup(){
+  stopTimer();C=null;
+  app.innerHTML=`<section class="block">
+    <div class="bhead"><h2>Jogo em equipes</h2><span class="mono muted">20 perguntas por partida</span></div>
+    <div class="bbody">
+      <ul class="rules">
+        <li>Na sua vez, a equipe escolhe uma pergunta no tabuleiro (tema × nível).</li>
+        <li>Valores: <b>Fácil 100</b> · <b>Médio 200</b> · <b>Difícil 300</b> · <b>Muito difícil 500</b> pontos.</li>
+        <li>Errou ou o tempo acabou? A próxima equipe pode responder no <b>repasse</b>, valendo metade.</li>
+        <li>Cada equipe tem <b>1 ajuda 50/50</b> por partida, que elimina duas alternativas erradas.</li>
+        <li>Quem tiver mais pontos quando o tabuleiro acabar vence.</li>
+      </ul>
+      <div class="field"><span class="label">Número de equipes</span>
+        <div class="seg">${[2,3,4].map(v=>`<button data-tn="${v}" aria-pressed="${gcfg.n===v}">${v} equipes</button>`).join('')}</div></div>
+      <div class="field"><span class="label">Nomes das equipes</span>
+        <div class="names">${gcfg.names.slice(0,gcfg.n).map((nm,i)=>`<input id="tname${i}" style="--c:${TCOL[i]}" value="${esc(nm)}" maxlength="24" aria-label="Nome da equipe ${i+1}">`).join('')}</div></div>
+      <div class="row">
+        <div class="field"><span class="label">Tempo por pergunta</span>
+          <div class="seg">${[30,45,60,90,0].map(v=>`<button data-tm="${v}" aria-pressed="${gcfg.time===v}">${v?v+' s':'Sem limite'}</button>`).join('')}</div></div>
+        <div class="field"><span class="label">Som</span>
+          <div class="seg"><button data-snd="1" aria-pressed="${gcfg.sound}">Ligado</button><button data-snd="0" aria-pressed="${!gcfg.sound}">Desligado</button></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="startg">Começar jogo</button>
+        ${gameOpen()?'<button class="btn ghost" id="contg">Continuar partida salva</button>':''}
+      </div>
+    </div></section>`;
+  app.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{gcfg.n=+b.dataset.tn;gpersist();renderSetup();focusSel(`[data-tn="${gcfg.n}"]`)});
+  app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{gcfg.time=+b.dataset.tm;gpersist();renderSetup();focusSel(`[data-tm="${gcfg.time}"]`)});
+  app.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{gcfg.sound=b.dataset.snd==='1';gpersist();renderSetup();if(gcfg.sound)sound('ok')});
+  app.querySelectorAll('.names input').forEach((inp,i)=>inp.oninput=()=>{gcfg.names[i]=inp.value;gpersist()});
+  document.getElementById('startg').onclick=newGame;
+  const c=document.getElementById('contg');if(c)c.onclick=renderBoard;
+}
+
+function newGame(){
+  const used=new Set(),tiles=[],idx=Q.map((_,i)=>i);
+  LV.forEach((_,l)=>COLS.forEach((col,c)=>{
+    let cand=idx.filter(i=>Q[i].lv===l&&col.t.includes(Q[i].t)&&!used.has(i));
+    if(!cand.length)cand=idx.filter(i=>Q[i].lv===l&&!used.has(i));
+    const qi=cand[Math.floor(Math.random()*cand.length)];used.add(qi);
+    tiles.push({l,c,qi,used:false,by:null,pts:0});
+  }));
+  G={teams:gcfg.names.slice(0,gcfg.n).map((nm,i)=>({name:nm.trim()||DEFN[i],score:0,ok:0,steal:0,help:true})),tiles,turn:0};
+  gpersist();renderBoard();window.scrollTo({top:0});
+}
+
+function scoreHTML(active){
+  const h=`<div class="teams">${G.teams.map((t,i)=>`<div class="team ${i===active?'on':''} ${i===popTeam?'pop':''}" style="--c:${TCOL[i]}">
+    <span class="tn">${esc(t.name)}</span><span class="ts">${t.score}</span><span class="th">${t.help?'Ajuda 50/50 disponível':'Ajuda 50/50 usada'}</span></div>`).join('')}</div>`;
+  popTeam=null;return h;
+}
+
+function renderBoard(){
+  stopTimer();C=null;
+  if(!gameOpen())return renderPodium();
+  const left=G.tiles.filter(t=>!t.used).length,T=G.teams[G.turn];
+  app.innerHTML=`<div class="wrap" style="gap:16px">${scoreHTML(G.turn)}
+  <section class="block"><div class="bhead"><h2>Vez da <span style="color:${TCOL[G.turn]}">${esc(T.name)}</span> escolher</h2><span class="mono muted">${left} de ${G.tiles.length} perguntas restantes</span></div>
+  <div class="bbody"><div class="boardwrap"><div class="board">
+    ${COLS.map(c=>`<div class="bh">${c.n}</div>`).join('')}
+    ${G.tiles.map((t,k)=>t.used
+      ?`<div class="tile used" style="--c:${t.by===null?'var(--muted)':TCOL[t.by]}">${t.by===null?'Ninguém pontuou':esc(G.teams[t.by].name)+' +'+t.pts}</div>`
+      :`<button class="tile" data-tile="${k}" style="--c:${LV[t.l].c}" aria-label="${COLS[t.c].n}, ${LV[t.l].n}, ${PTS[t.l]} pontos"><b>${PTS[t.l]}</b><small>${LV[t.l].n}</small></button>`).join('')}
+  </div></div>
+  <div class="actions"><button class="btn ghost" id="endg">Encerrar e ver pódio</button><button class="btn ghost" id="setg">Configurar novo jogo</button></div>
+  </div></section></div>`;
+  app.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>openTile(+b.dataset.tile));
+  document.getElementById('endg').onclick=renderPodium;
+  document.getElementById('setg').onclick=renderSetup;
+}
+
+function openTile(k){
+  const t=G.tiles[k];
+  C={k,it:prep(Q[t.qi]),team:G.turn,stage:'main',pts:PTS[t.l],off:[],wrongs:[],numLog:[],num:'',phase:'ask',left:gcfg.time,timeout:false,win:null};
+  renderAsk();startTimer();window.scrollTo({top:0});
+}
+const val=()=>C.stage==='steal'?Math.round(C.pts/2):C.pts;
+const nextTeam=()=>(G.turn+1)%G.teams.length;
+
+function renderAsk(){
+  const q=C.it.q,lv=LV[q.lv],team=G.teams[C.team],ask=C.phase==='ask',rev=C.phase==='reveal';
+  let body;
+  if(q.type==='num'){
+    body=`${C.numLog.length?`<p class="muted">${C.numLog.map(x=>`${esc(G.teams[x.t].name)} respondeu <b class="noc">${esc(x.v)} ${q.unit}</b>`).join(' · ')}</p>`:''}
+    <div class="numrow big"><input id="gnum" inputmode="decimal" autocomplete="off" aria-label="Resposta da equipe" value="${esc(C.num)}" ${ask?'':'disabled'} placeholder="valor">
+      <span class="mono">${q.unit}</span>${ask?'<button class="btn" id="gchk">Responder</button>':''}</div>`;
+  }else{
+    body=`<div class="opts">${C.it.opts.map((o,k)=>{
+      let c='';
+      if(C.off.includes(k))c='off';
+      if(C.wrongs.includes(k))c='wrong';
+      if(rev&&o.ok)c='right';
+      const dis=!ask||C.off.includes(k)||C.wrongs.includes(k);
+      return `<button class="opt ${c}" data-k="${k}" ${dis?'disabled':''}><span class="k">${L[k]}</span><span>${o.t}</span></button>`}).join('')}</div>`;
+  }
+  let panel='';
+  if(C.phase==='missed'){
+    const nt=nextTeam();
+    panel=`<div class="fb" style="--c:var(--no)" role="status"><b class="t">${C.timeout?'Tempo esgotado':'Resposta errada'}</b>
+      <p>Repassar para a <b style="color:${TCOL[nt]}">${esc(G.teams[nt].name)}</b> valendo <b>${Math.round(C.pts/2)} pontos</b>?</p>
+      <div class="actions"><button class="btn" id="steal">Repassar</button><button class="btn ghost" id="showr">Mostrar resposta</button></div></div>`;
+  }
+  if(rev){
+    const won=C.win!==null;
+    panel=`<div class="fb" style="--c:var(${won?'--ok':'--no'})" role="status">
+      <b class="t">${won?`${esc(G.teams[C.win].name)} +${val()} pontos`:(C.timeout?'Tempo esgotado · ninguém pontuou':'Ninguém pontuou')}</b>
+      ${won?'':`<p>Resposta certa: <b>${rightText(C.it)}</b></p>`}<p>${q.why}</p><p class="mono muted">Revise: slide ${q.s}</p>
+      <div class="actions"><button class="btn" id="back">Voltar ao tabuleiro</button></div></div>`;
+  }
+  const canHelp=ask&&team.help&&q.type!=='num'&&q.type!=='tf'&&C.off.length===0&&helpCount()>0;
+  app.innerHTML=`<div class="wrap game" style="gap:16px">${scoreHTML(C.team)}
+  <section class="block"><div class="bbody">
+    <div class="banner"><h2 style="color:${TCOL[C.team]}">${C.stage==='steal'?'Repasse · ':''}${esc(team.name)} responde</h2>
+      <div class="qmeta"><span class="chip lv" style="--c:${lv.c}">${lv.n}</span><span class="chip">${COLS[G.tiles[C.k].c].n}</span><span class="chip lv" style="--c:var(--ink)">${val()} pts</span></div></div>
+    ${gcfg.time&&ask?`<div class="timer" id="timer"><span class="tr"><i id="tbar"></i></span><span class="sec" id="tsec"></span></div>`:''}
+    <h2 class="qtext">${q.q}</h2>
+    ${body}
+    ${canHelp?`<div class="actions"><button class="btn ghost" id="help">Usar ajuda 50/50 da ${esc(team.name)}</button></div>`:''}
+    ${panel}
+  </div></section></div>`;
+  paintTimer();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>gAnswer(+b.dataset.k));
+  const n=document.getElementById('gnum');
+  if(n){n.oninput=()=>{C.num=n.value;n.style.borderColor=''};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitNum()}};if(ask)n.focus()}
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('gchk',submitNum);on('help',useHelp);on('steal',doSteal);on('showr',()=>closeQ(null));
+  on('back',()=>{G.turn=nextTeam();gpersist();renderBoard();window.scrollTo({top:0})});
+  focusSel('#steal');focusSel('#back');
+}
+
+function submitNum(){
+  const n=document.getElementById('gnum');
+  if(isNaN(parseNum(C.num))){if(n){n.style.borderColor='var(--no)';n.focus()}return}
+  gAnswer(C.num.trim());
+}
+function gAnswer(a){
+  if(!C||C.phase!=='ask')return;
+  stopTimer();
+  if(isRight(C.it,a)){
+    const t=G.teams[C.team];t.score+=val();if(C.stage==='steal')t.steal++;else t.ok++;
+    sound('ok');popTeam=C.team;closeQ(C.team);return;
+  }
+  sound('no');
+  if(C.it.q.type==='num')C.numLog.push({t:C.team,v:a});else C.wrongs.push(a);
+  miss();
+}
+function miss(){
+  const optsLeft=C.it.opts?C.it.opts.filter((o,k)=>!C.wrongs.includes(k)&&!C.off.includes(k)).length:2;
+  if(C.stage==='main'&&G.teams.length>1&&optsLeft>1){C.phase='missed';renderAsk()}
+  else closeQ(null);
+}
+function doSteal(){C.stage='steal';C.team=nextTeam();C.phase='ask';C.timeout=false;C.num='';C.left=gcfg.time;renderAsk();startTimer()}
+function closeQ(win){
+  stopTimer();C.win=win;C.phase='reveal';
+  const t=G.tiles[C.k];t.used=true;t.by=win;t.pts=win===null?0:val();
+  gpersist();renderAsk();
+}
+/* elimina até 2 erradas, mas sempre deixa pelo menos uma errada na tela */
+const wrongLeft=()=>C.it.opts.map((o,k)=>k).filter(k=>!C.it.opts[k].ok&&!C.wrongs.includes(k));
+const helpCount=()=>Math.min(2,wrongLeft().length-1);
+function useHelp(){
+  const t=G.teams[C.team];if(!t.help)return;
+  C.off=shuffle(wrongLeft()).slice(0,helpCount());
+  t.help=false;gpersist();renderAsk();
+}
+
+function startTimer(){
+  stopTimer();if(!gcfg.time)return;
+  timer=setInterval(()=>{
+    if(!C||C.phase!=='ask')return stopTimer();
+    C.left--;paintTimer();
+    if(C.left<=5&&C.left>0)sound('tick');
+    if(C.left<=0){stopTimer();C.timeout=true;sound('no');miss()}
+  },1000);
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function paintTimer(){
+  const b=document.getElementById('tbar'),s=document.getElementById('tsec'),w=document.getElementById('timer');
+  if(!b||!C)return;
+  b.style.width=Math.max(0,C.left/gcfg.time*100)+'%';s.textContent=Math.max(0,C.left)+' s';
+  w.style.setProperty('--c',C.left<=10?'var(--no)':'var(--accent)');
+}
+
+function renderPodium(){
+  stopTimer();C=null;
+  const rank=G.teams.map((t,i)=>Object.assign({i},t)).sort((a,b)=>b.score-a.score);
+  const top=rank[0].score,winners=rank.filter(r=>r.score===top);
+  const left=G.tiles.filter(t=>!t.used).length;
+  let pos=0,prev=null;
+  const rows=rank.map((r,k)=>{if(r.score!==prev){pos=k+1;prev=r.score}
+    return `<div class="rk" style="--c:${TCOL[r.i]}"><span class="pos">${pos}º</span>
+      <span><span class="nm">${esc(r.name)}</span><br><span class="muted" style="font-size:.88rem">${r.ok} acerto(s) na vez · ${r.steal} repasse(s) ganho(s)</span></span>
+      <span class="sc">${r.score}</span></div>`}).join('');
+  app.innerHTML=`<section class="block"><div class="bhead"><h2>Pódio</h2><span class="mono muted">${left?`${left} pergunta(s) não jogada(s)`:'Tabuleiro completo'}</span></div>
+    <div class="bbody">
+      <p class="winner" style="--c:${winners.length>1?'var(--ink)':TCOL[winners[0].i]}">${top===0?'Ninguém pontuou ainda':winners.length>1?'Empate: '+winners.map(w=>esc(w.name)).join(' e '):'Vitória da '+esc(winners[0].name)}</p>
+      <div class="rank">${rows}</div>
+      <div class="actions">
+        ${left?'<button class="btn" id="backb">Voltar ao tabuleiro</button>':''}
+        <button class="btn ${left?'ghost':''}" id="again2">Revanche com as mesmas equipes</button>
+        <button class="btn ghost" id="setg2">Configurar novo jogo</button>
+      </div>
+    </div></section>`;
+  if(!left&&top>0)sound('ok');
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('backb',renderBoard);
+  on('again2',()=>{gcfg.n=G.teams.length;G.teams.forEach((t,i)=>gcfg.names[i]=t.name);newGame()});
+  on('setg2',renderSetup);
+  window.scrollTo({top:0});
+}
+
+document.addEventListener('keydown',e=>{
+  if(view!=='game'||!C||C.phase!=='ask'||!C.it.opts||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k='abcdefgh'.indexOf(e.key.toLowerCase());
+  if(k>=0&&k<C.it.opts.length&&!C.off.includes(k)&&!C.wrongs.includes(k)){e.preventDefault();gAnswer(k)}
+});
+
+setView('game');
 </script>
 </body>
 </html>
