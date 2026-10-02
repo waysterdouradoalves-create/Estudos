@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado de Válvulas de Controle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: uma coluna de trabalho, como uma folha de especificação — plaqueta de identificação no topo, blocos com cabeçalho técnico. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f5f7f9; --ink:#15202b; --muted:#566576; --line:#d3dae2;
+  --accent:#1d5fa6; --accent-ink:#ffffff; --hl:#f2b705; --hl-ink:#1b1400;
+  --ok:#1d7f46; --okbg:#e5f4ea; --no:#b7342a; --nobg:#fbe9e7;
+  --lv0:#2c8455; --lv1:#1d6fb8; --lv2:#b8740a; --lv3:#b3322a;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161d; --panel:#18212b; --panel2:#1e2834; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2c3846;
+  --accent:#62a6ee; --accent-ink:#0b1520; --hl:#f2c230; --hl-ink:#1b1400;
+  --ok:#55c487; --okbg:#173326; --no:#f07468; --nobg:#3a1d1b;
+  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161d; --panel:#18212b; --panel2:#1e2834; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2c3846;
+  --accent:#62a6ee; --accent-ink:#0b1520; --hl:#f2c230; --hl-ink:#1b1400;
+  --ok:#55c487; --okbg:#173326; --no:#f07468; --nobg:#3a1d1b;
+  --lv0:#5cc68a; --lv1:#62a6ee; --lv2:#e3a43a; --lv3:#f07468; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:20px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:.82rem}
+
+/* plaqueta */
+.plate{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;position:relative}
+.plate::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:repeating-linear-gradient(135deg,var(--hl) 0 8px,var(--ink) 8px 16px);border-radius:6px 0 0 6px}
+.plate svg{width:58px;height:58px;margin-left:6px}
+.plate h1{font-size:clamp(1.6rem,4.6vw,2.3rem);text-transform:uppercase}
+.plate .tag{font-family:var(--mono);font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.plate .sub{margin-top:4px;color:var(--muted);font-size:.94rem;max-width:62ch}
+
+.block{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel2);border-radius:6px 6px 0 0}
+.bhead h2{font-size:1.25rem;text-transform:uppercase}
+.bbody{padding:18px;display:flex;flex-direction:column;gap:16px}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* níveis */
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvc{text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;position:relative}
+.lvc[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.lvc[aria-pressed="false"]{opacity:.62}
+.lvc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lvc b{font-family:var(--display);font-size:1.2rem;text-transform:uppercase;color:var(--c)}
+.lvc .n{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.lvc small{color:var(--muted);font-size:.85rem;line-height:1.4}
+.check{width:18px;height:18px;border:2px solid var(--c);border-radius:3px;display:grid;place-items:center;flex:none}
+.lvc[aria-pressed="true"] .check{background:var(--c)}
+.lvc[aria-pressed="true"] .check::after{content:"";width:5px;height:9px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+.row{display:flex;flex-wrap:wrap;gap:16px 28px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:var(--panel);border:0;border-right:1px solid var(--line);padding:7px 13px;font-size:.92rem}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px}
+.hint{font-size:.86rem;color:var(--muted)}
+
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:5px;padding:11px 20px;font-weight:600;font-size:1rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--no);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* questão */
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+.chip.lv{color:var(--c);border-color:var(--c)}
+.progress{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qtext{font-family:var(--body);font-size:1.12rem;font-weight:500;line-height:1.5;letter-spacing:0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:5px;padding:10px 12px;line-height:1.45}
+.opt .k{font-family:var(--mono);font-size:.85rem;width:26px;height:26px;border-radius:3px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel .k{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .k{background:var(--ok);color:var(--panel);border-color:var(--ok)}
+.opt.wrong{border-color:var(--no);background:var(--nobg)}
+.opt.wrong .k{background:var(--no);color:var(--panel);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{font:inherit;font-family:var(--mono);font-size:1.05rem;width:9rem;padding:9px 11px;border:1.5px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
+.numrow input:focus{border-color:var(--accent);outline:none}
+.fb{border-left:4px solid var(--c);background:var(--panel2);padding:12px 14px;border-radius:0 5px 5px 0;display:flex;flex-direction:column;gap:4px}
+.fb b.t{font-family:var(--display);font-size:1.15rem;text-transform:uppercase;color:var(--c)}
+.qgrid{display:flex;flex-wrap:wrap;gap:6px}
+.qgrid button{width:34px;height:34px;border-radius:4px;border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:.8rem}
+.qgrid button.ans{background:var(--panel2);border-color:var(--muted)}
+.qgrid button.cur{border:2px solid var(--accent);font-weight:700}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--nobg);border:1px solid var(--no);border-radius:5px;padding:10px 14px}
+
+/* resultado */
+.score{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.gauge{font-family:var(--display);font-size:4rem;line-height:1;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+.gauge small{font-size:1.4rem;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr 3.4rem;gap:10px;align-items:center;font-size:.9rem}
+.bar .tr{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.bar .tr i{display:block;height:100%;background:var(--c)}
+.bar .v{font-family:var(--mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.rev{display:flex;flex-direction:column;gap:12px}
+.ri{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:5px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ri .yn{font-size:.9rem}
+.ri .yn span{font-weight:600}
+.okc{color:var(--ok)} .noc{color:var(--no)}
+
+details.sum{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+details.sum summary{padding:12px 18px;cursor:pointer;font-family:var(--display);font-size:1.2rem;text-transform:uppercase;font-weight:700}
+.sumgrid{padding:0 18px 18px;display:grid;gap:12px}
+.sumgrid div{border-top:1px solid var(--line);padding-top:10px;font-size:.94rem;max-width:72ch}
+.sumgrid h3{font-family:var(--body);font-size:.98rem;font-weight:600;margin-bottom:2px}
+.hist{display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.hist div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.hist div span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
+footer{font-size:.82rem;color:var(--muted);max-width:70ch}
+
+@media (max-width:560px){
+  .levels{grid-template-columns:1fr}
+  .score{grid-template-columns:1fr}
+  .bar{grid-template-columns:minmax(0,7rem) 1fr 3rem}
+  .plate{grid-template-columns:1fr}
+  .plate svg{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="plate">
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <path d="M30 6a12 12 0 0 1 12 12H18A12 12 0 0 1 30 6Z" fill="var(--accent)"/>
+      <path d="M30 18v16" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M8 34l22 11L8 56Z M52 34L30 45l22 11Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div class="tag">FV-101 · DN 50 / PN 16 · WCB · 4–20 mA</div>
+      <h1>Simulado de Válvulas de Controle</h1>
+      <p class="sub">Questões do nível fácil ao muito difícil sobre como especificar uma válvula: acessórios, posicionador, atuador, corpo, gravações, normas, curvas de vazão e falha de ar.</p>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>Conteúdo baseado no material “Elementos Finais de Controle — Como especificar válvulas” (slides 24 a 40). Questões para estudo; as referências de slide indicam onde revisar cada assunto.</footer>
+</div>
+
+<script>
+/* ============================ BANCO DE QUESTÕES ============================
+   lv: 0 fácil · 1 médio · 2 difícil · 3 muito difícil
+   tipos: mc (múltipla escolha, a = índice certo), tf (verdadeiro/falso), num (resposta numérica) */
+const Q=[
+/* ---------- FÁCIL ---------- */
+{lv:0,t:'espec',s:'30',q:'Ao comprar um celular você compara processador, memória e bateria. Qual é a ideia equivalente para <b>comprar uma válvula</b>?',
+ o:['Conhecer e comparar as especificações técnicas da válvula','Escolher pelo preço e pela cor do corpo','Comprar o modelo mais vendido do fornecedor','Pedir só “quero uma válvula de controle”'],a:0,
+ why:'Para saber qual válvula comprar é preciso conhecer as especificações, como na escolha de um celular.'},
+{lv:0,t:'acess',s:'26',q:'Qual acessório posiciona a haste da válvula de acordo com o valor do sinal de controle?',
+ o:['Posicionador','Filtro regulador de ar','Volante','Válvula solenoide'],a:0,
+ why:'O posicionador posiciona a haste conforme o sinal de controle.'},
+{lv:0,t:'acess',s:'28',type:'tf',q:'Os acessórios ficam na parte externa da válvula e se conectam ao atuador por tubos pneumáticos ou hidráulicos.',a:true,
+ why:'É a definição de acessórios apresentada no material.'},
+{lv:0,t:'acess',s:'25',q:'Para que serve o <b>volante</b> instalado na válvula?',
+ o:['Permitir o acionamento manual da válvula','Regular a pressão do ar comprimido','Enviar o sinal de 4 a 20 mA','Medir a vazão na saída da válvula'],a:0,
+ why:'O volante permite acionar a válvula manualmente.'},
+{lv:0,t:'acess',s:'25',q:'A <b>válvula solenoide</b> (eletroválvula) tem qual função junto ao atuador?',
+ o:['Usar tensão elétrica para liberar ou bloquear o ar que aciona o atuador','Converter movimento linear em rotativo','Indicar a classe de pressão do corpo','Filtrar o produto que passa pela tubulação'],a:0,
+ why:'A solenoide usa tensão elétrica para liberar ou bloquear o ar que aciona o atuador pneumático.'},
+{lv:0,t:'acess',s:'25',q:'Qual acessório trata e regula o ar comprimido usado pelo atuador e pelos demais acessórios?',
+ o:['Filtro regulador','Posicionador','Volante','Redução'],a:0,
+ why:'O filtro regulador trata e regula o ar comprimido.'},
+{lv:0,t:'proc',s:'31',q:'Vazão, pressão e temperatura do processo devem ser informadas em quais três valores?',
+ o:['Máximo, normal e mínimo','Inicial, intermediário e final do turno','Diário, semanal e mensal','Alto, baixo e desligado'],a:0,
+ why:'As informações do processo são dadas em valores máximo, normal e mínimo.'},
+{lv:0,t:'proc',s:'25 e 31',q:'Nas informações do processo, o que representam os pontos <b>P1</b> e <b>P2</b>?',
+ o:['P1 é a entrada e P2 é a saída da válvula','P1 é a saída e P2 é a entrada da válvula','P1 é o atuador e P2 é o posicionador','P1 é o material e P2 é a classe de vedação'],a:0,
+ why:'P1 é a entrada e P2 é a saída; em cada ponto se descrevem vazão, pressão e temperatura.'},
+{lv:0,t:'proc',s:'31',q:'Quais são as três grandezas do processo levantadas em P1 e P2?',
+ o:['Vazão, pressão e temperatura','Diâmetro, material e norma','Tensão, corrente e potência','Curso, haste e obturador'],a:0,
+ why:'Vazão, pressão e temperatura são as informações do processo, em P1 e P2.'},
+{lv:0,t:'espec',s:'32',type:'tf',q:'O comprador envia a folha de especificação e o fornecedor responde com a folha de dados e o manual técnico.',a:true,
+ why:'Esse é o fluxo de informação entre comprador e fornecedor.'},
+{lv:0,t:'atuad',s:'27',q:'Quando o ar comprimido entra no atuador tipo pistão, o que acontece com a mola?',
+ o:['É comprimida e a haste avança','Distende e puxa a haste de volta','É expulsa do cilindro','Fica parada, só o braço se move'],a:0,
+ why:'O ar comprime a mola e a haste avança.'},
+{lv:0,t:'atuad',s:'27',type:'tf',q:'Quando o ar é retirado do atuador tipo pistão, a mola distende e a haste retorna.',a:true,
+ why:'Sem ar, a mola distende e devolve a haste à posição inicial.'},
+{lv:0,t:'atuad',s:'27',type:'tf',q:'O atuador é a parte que gera a força para movimentar as partes internas da válvula.',a:true,
+ why:'Essa é a função do atuador.'},
+{lv:0,t:'corpo',s:'28',q:'O que é o <b>corpo</b> da válvula?',
+ o:['A parte conectada à tubulação do processo, onde passa o produto','O acessório que recebe o sinal de controle','A mola que fecha a válvula na falta de ar','O documento enviado pelo fornecedor'],a:0,
+ why:'O corpo é a parte ligada à tubulação, onde o produto flui e ficam as partes internas.'},
+{lv:0,t:'dim',s:'33',q:'Na norma <b>americana</b>, o diâmetro da válvula é dado em:',
+ o:['Polegadas','Milímetros','Bar','Libras'],a:0,
+ why:'Diâmetro: polegada na norma americana e milímetro na europeia.'},
+{lv:0,t:'dim',s:'33',q:'Na norma <b>europeia</b>, a classe de pressão é dada em:',
+ o:['Bar','Libras','Polegadas','Milímetros'],a:0,
+ why:'Classe de pressão: libras na norma americana e bar na europeia.'},
+{lv:0,t:'dim',s:'33',type:'tf',q:'Na norma europeia, o diâmetro da válvula é informado em polegadas.',a:false,
+ why:'Falso. Na europeia o diâmetro é em milímetros; polegada é da norma americana.'},
+{lv:0,t:'caract',s:'38',q:'Quais são os formatos mais comuns de obturador e de gaiola?',
+ o:['Linear e igual porcentagem','Quadrado e triangular','Aberto e fechado','Cônico e cilíndrico'],a:0,
+ why:'Os formatos mais comuns são linear e igual porcentagem.'},
+{lv:0,t:'segur',s:'40',type:'tf',q:'A posição de segurança indica o que acontece com a válvula (abre ou fecha) quando falta ar comprimido.',a:true,
+ why:'A posição de segurança é definida pela falha de ar: a válvula abre ou fecha.'},
+{lv:0,t:'acess',s:'26',q:'O posicionador <b>pneumático</b> recebe um sinal de:',
+ o:['3 a 15 psi','4 a 20 mA','0 a 10 V','Fieldbus ou profibus'],a:0,
+ why:'O posicionador pneumático recebe 3 a 15 psi.'},
+
+/* ---------- MÉDIO ---------- */
+{lv:1,t:'acess',s:'26',q:'Qual tipo de posicionador opera com sinais e protocolos de redes, como fieldbus ou profibus?',
+ o:['Eletrônico-digital','Pneumático','Eletropneumático','Eletrônico-analógico'],a:0,
+ why:'O eletrônico-digital opera com protocolos de rede (fieldbus ou profibus).'},
+{lv:1,t:'acess',s:'26 e 29',q:'O posicionador <b>eletropneumático</b> recebe qual sinal de controle?',
+ o:['Sinal elétrico de 4 a 20 mA','Sinal pneumático de 3 a 15 psi','Protocolo profibus','Sinal de 40 psi direto do compressor'],a:0,
+ why:'Eletropneumático: entra sinal elétrico de 4 a 20 mA e sai sinal pneumático para o atuador.'},
+{lv:1,t:'acess',s:'26',q:'Quais dois tipos de posicionador recebem sinal de <b>4 a 20 mA</b>?',
+ o:['Eletropneumático e eletrônico-analógico','Pneumático e eletrônico-digital','Pneumático e eletropneumático','Eletrônico-digital e eletrônico-analógico'],a:0,
+ why:'Eletropneumático e eletrônico-analógico usam 4 a 20 mA; o pneumático usa 3 a 15 psi e o digital usa rede.'},
+{lv:1,t:'acess',s:'28',q:'Quais acessórios são os mais usados nas válvulas de deslocamento <b>rotativo</b>?',
+ o:['Posicionadores e eletroválvulas','Volantes e redutores mecânicos','Castelos e gaxetas','Manômetros e termômetros'],a:0,
+ why:'Nas rotativas, os acessórios mais usados são posicionadores e eletroválvulas.'},
+{lv:1,t:'atuad',s:'27',q:'Qual tipo de atuador pneumático é usado pela <b>maioria das válvulas rotativas</b>?',
+ o:['Pistão','Mola-diafragma','Manual com volante','Elétrico sem ar comprimido'],a:0,
+ why:'A maioria das rotativas usa atuador pneumático do tipo pistão.'},
+{lv:1,t:'atuad',s:'26 e 27',q:'Que tipo de atuador aparece nas válvulas <b>lineares</b> do material?',
+ o:['Mola-diafragma','Pistão com braço rotativo','Hidráulico de engrenagens','Elétrico de passo'],a:0,
+ why:'Nas lineares aparece o atuador mola-diafragma; nas rotativas, o pistão.'},
+{lv:1,t:'atuad',s:'27',q:'Qual destes itens <b>não</b> é parte do atuador tipo pistão?',
+ o:['Gaiola','Cilindro','Mola','Braço do movimento rotativo'],a:0,
+ why:'O pistão tem cilindro, mola, haste, diafragma e braço do movimento rotativo. A gaiola é componente interno da válvula.'},
+{lv:1,t:'corpo',s:'28',q:'Qual é a vantagem do corpo <b>bipartido</b> das válvulas esfera?',
+ o:['Facilita a limpeza e a troca das vedações','Elimina a necessidade de atuador','Reduz a classe de pressão','Dispensa a conexão com a tubulação'],a:0,
+ why:'Corpo principal + tampo com castelo integrado facilitam o acesso às partes internas.'},
+{lv:1,t:'corpo',s:'28',q:'O corpo bipartido de uma válvula esfera é formado por:',
+ o:['Corpo principal e tampo, com castelo integrado','Cilindro e pistão','Sede e gaiola','Posicionador e solenoide'],a:0,
+ why:'Corpo principal + tampo, com castelo integrado.'},
+{lv:1,t:'dim',s:'34',q:'O corpo de uma válvula europeia traz “DN 50 / PN 16”. O que isso indica?',
+ o:['Diâmetro de 50 mm e classe de pressão de 16 bar','Diâmetro de 50 polegadas e 16 libras','Pressão de 50 bar e diâmetro de 16 mm','Material tipo 50 e temperatura de 16 °C'],a:0,
+ why:'DN = diâmetro em mm; PN = classe de pressão em bar.'},
+{lv:1,t:'dim',s:'34',q:'O corpo de uma válvula americana traz “4” e “300”. O que isso indica?',
+ o:['4 polegadas de diâmetro e 300 libras','4 mm e 300 bar','4 bar e 300 mm','Material tipo 4 e 300 °C'],a:0,
+ why:'Norma americana: diâmetro em polegadas e classe de pressão em libras.'},
+{lv:1,t:'dim',s:'35',q:'Para que serve o acessório do tipo <b>redução</b>?',
+ o:['Conectar uma válvula de diâmetro menor à tubulação','Aumentar a classe de pressão do corpo','Reduzir a temperatura do produto','Fixar o atuador no castelo'],a:0,
+ why:'Quando a válvula é menor que a tubulação, a redução faz a conexão.'},
+{lv:1,t:'dim',s:'33',q:'A <b>classe de pressão</b> do corpo expressa:',
+ o:['A pressão-limite que o corpo suporta sem danos','A temperatura máxima do fluido','O diâmetro do orifício','A vazão máxima da sede'],a:0,
+ why:'É o limite de pressão que o corpo suporta sem sofrer danos.'},
+{lv:1,t:'dim',s:'33',q:'O <b>diâmetro</b> da válvula corresponde a:',
+ o:['A dimensão do orifício de entrada e saída do corpo','O comprimento da haste','O tamanho do atuador','A espessura da parede do corpo'],a:0,
+ why:'Diâmetro é a dimensão do orifício de entrada e saída.'},
+{lv:1,t:'constr',s:'36',q:'Na sigla <b>WCB</b> gravada no corpo, a letra <b>C</b> indica:',
+ o:['Aço fundido (carbono)','Propriedades mecânicas classe C','Boas propriedades para soldagem','Corpo bipartido'],a:0,
+ why:'W = boa soldagem; C = aço fundido (carbono); B = classe mecânica B.'},
+{lv:1,t:'constr',s:'36',type:'tf',q:'Na sigla WCB, a letra W indica boas propriedades para soldagem.',a:true,
+ why:'W = boas propriedades para soldagem.'},
+{lv:1,t:'constr',s:'36',q:'Sede, obturador, guias e gaiola geralmente são fabricados em:',
+ o:['Aço inox AISI 304 ou 316','Aço WCB igual ao corpo','Ferro fundido cinzento','Borracha nitrílica'],a:0,
+ why:'Os componentes internos geralmente são de aço inox AISI 304 ou 316.'},
+{lv:1,t:'caract',s:'39',q:'Na característica <b>linear</b>, com 50% de abertura do curso a vazão é de:',
+ o:['50%','14,1%','25%','37,6%'],a:0,
+ why:'Na linear, cada incremento de curso gera o mesmo incremento de vazão: 50% → 50%.'},
+{lv:1,t:'acess',s:'26',type:'tf',q:'O posicionador identifica e corrige a posição da haste por meio de um acoplamento mecânico ou magnético.',a:true,
+ why:'O acoplamento (realimentação) permite identificar e corrigir a posição da haste e do obturador em relação à sede.'},
+{lv:1,t:'espec',s:'33 e 36',q:'Na folha de especificação, “material do corpo (WCB)” é uma característica:',
+ o:['Construtiva','Do processo','Dimensional','De segurança'],a:0,
+ why:'Material do corpo e dos internos são características construtivas.'},
+{lv:1,t:'espec',s:'33',q:'Na folha de especificação, “classe de pressão em libras ou bar” é uma característica:',
+ o:['Dimensional','Do processo','Construtiva','Da vazão'],a:0,
+ why:'Diâmetro e classe de pressão são características dimensionais.'},
+
+/* ---------- DIFÍCIL ---------- */
+{lv:2,t:'acess',s:'29',type:'num',q:'Um posicionador eletropneumático recebe 4 a 20 mA e suprimento de ar de <b>40 psi</b>. Qual é o <b>valor máximo</b> do sinal pneumático enviado ao atuador?',ans:40,tol:0.5,unit:'psi',
+ why:'O sinal depende da posição do acoplamento, mas nunca passa do suprimento: 40 psi.'},
+{lv:2,t:'acess',s:'29',q:'Com suprimento de 40 psi, o sinal pneumático que o posicionador envia ao atuador:',
+ o:['Depende do acoplamento, mas nunca passa de 40 psi','Pode chegar a 80 psi','É sempre fixo em 3 psi','Depende só do diâmetro da tubulação'],a:0,
+ why:'O valor máximo do sinal nunca será maior que o suprimento de 40 psi.'},
+{lv:2,t:'segur',s:'40',q:'Atuador com <b>ar na câmara superior e molas na câmara inferior</b>. Se faltar ar, a válvula:',
+ o:['Abre, pois as molas empurram a haste para cima','Fecha, pois as molas empurram o obturador contra a sede','Fica na última posição','Gira 90° por inércia'],a:0,
+ why:'Ar em cima e molas embaixo: falha de ar, válvula abre.'},
+{lv:2,t:'segur',s:'40',q:'Atuador com <b>ar na câmara inferior e molas na câmara superior</b>. Se faltar ar, a válvula:',
+ o:['Fecha, pois as molas empurram o diafragma para baixo','Abre, porque o ar sai e alivia a pressão','Fica meio aberta','Fica na última posição'],a:0,
+ why:'Ar embaixo e molas em cima: falha de ar, válvula fecha.'},
+{lv:2,t:'segur',s:'40',type:'tf',q:'Com ar na câmara inferior e molas na superior, quando há ar o diafragma sobe contra as molas e a válvula abre.',a:true,
+ why:'O ar vence as molas e levanta o diafragma; sem ar, as molas fecham a válvula.'},
+{lv:2,t:'caract',s:'39',type:'num',q:'Característica <b>linear</b>: com <b>75%</b> de abertura do curso, qual é a vazão?',ans:75,tol:0.5,unit:'%',
+ why:'Na linear, abertura e vazão crescem igualmente: 75% → 75%.'},
+{lv:2,t:'caract',s:'39',q:'Na característica <b>igual porcentagem</b>, as aberturas de 25%, 50% e 75% resultam em vazões de:',
+ o:['5,3%, 14,1% e 37,6%','25%, 50% e 75%','14,1%, 37,6% e 5,3%','37,6%, 14,1% e 5,3%'],a:0,
+ why:'Os pontos do gráfico são 5,3%, 14,1% e 37,6%, com razão de 2,662 entre eles.'},
+{lv:2,t:'caract',s:'39',type:'tf',q:'Na característica igual porcentagem, cada incremento no curso gera o mesmo incremento na vazão.',a:false,
+ why:'Falso. Isso descreve a linear. Na igual porcentagem a vazão é multiplicada (≈2,662×) a cada 25% de curso.'},
+{lv:2,t:'constr',s:'36',q:'Qual norma estabelece as classes de vazamento e os testes de vedação das válvulas de controle?',
+ o:['FCI 70.2','ANSI B16.34','AISI 316','ASTM'],a:0,
+ why:'FCI 70.2 trata de estanqueidade: classes de vazamento e testes de vedação.'},
+{lv:2,t:'constr',s:'36',q:'A norma <b>ANSI B16.34</b> especifica:',
+ o:['Corpos flangeados, roscados e de solda de topo, classes de 150 a 2.500 libras','Classes de vazamento da sede','Material dos internos em inox','Sinais de 4 a 20 mA dos posicionadores'],a:0,
+ why:'A ANSI B16.34 trata de corpos flangeados, roscados e solda de topo, de 150 a 2.500 libras.'},
+{lv:2,t:'constr',s:'36',q:'Na sigla WCB, a letra <b>B</b> indica:',
+ o:['Propriedades mecânicas classe B','Bipartido','Boas propriedades para soldagem','Bronze'],a:0,
+ why:'B = propriedades mecânicas classe B.'},
+{lv:2,t:'constr',s:'36',q:'A identificação do material do corpo por letras, como WCB, segue qual norma?',
+ o:['ASTM','FCI 70.2','ANSI B16.34','AISI 304'],a:0,
+ why:'A sigla WCB segue a norma ASTM.'},
+{lv:2,t:'dim',s:'34',type:'num',q:'Segundo o material, uma classe de pressão de <b>300 libras</b> corresponde a cerca de quantos <b>bar</b>?',ans:50,tol:2,unit:'bar',
+ why:'O material indica que 300 libras correspondem a cerca de 50 bar.'},
+{lv:2,t:'espec',s:'37',q:'Qual destes itens <b>não</b> faz parte da folha de especificação da válvula?',
+ o:['Cor da pintura da sala de controle','Coeficiente de vazão','Classe de vedação','Posição de segurança'],a:0,
+ why:'A folha inclui tipo de controle, válvula, pressão, temperatura, vazão, fluido, atuador, acessórios, posição de segurança, característica e coeficiente de vazão e classe de vedação.'},
+{lv:2,t:'atuad',s:'27',q:'No atuador tipo pistão de uma válvula rotativa, qual é a função do <b>braço do movimento rotativo</b>?',
+ o:['Converter o movimento linear do pistão em rotativo','Comprimir a mola sem ar','Filtrar o ar do cilindro','Fixar o posicionador'],a:0,
+ why:'O braço transforma o movimento linear em rotação do obturador.'},
+{lv:2,t:'acess',s:'26',q:'O posicionador <b>eletrônico-analógico</b> trabalha com qual sinal?',
+ o:['4 a 20 mA','3 a 15 psi','Fieldbus','Profibus'],a:0,
+ why:'Eletrônico-analógico: 4 a 20 mA. Fieldbus e profibus são do eletrônico-digital.'},
+{lv:2,t:'dim',s:'35',q:'A válvula especificada tem 4" e a tubulação tem 6". O que é necessário na instalação?',
+ o:['Acessório tipo redução','Trocar a classe de pressão','Um posicionador digital','Um volante extra'],a:0,
+ why:'Válvula menor que a tubulação: usa-se acessório tipo redução.'},
+{lv:2,t:'espec',s:'31',q:'“Temperatura do produto em P1” entra em qual bloco de informações?',
+ o:['Processo','Dimensional','Construtivo','Acessórios'],a:0,
+ why:'Vazão, pressão e temperatura em P1/P2 são informações do processo.'},
+{lv:2,t:'dim',s:'33',type:'tf',q:'A classe de pressão está associada à espessura das paredes do corpo da válvula.',a:true,
+ why:'O limite de pressão que o corpo suporta depende da espessura de suas paredes.'},
+
+/* ---------- MUITO DIFÍCIL ---------- */
+{lv:3,t:'caract',s:'39',type:'num',q:'Igual porcentagem: em 50% de abertura a vazão é <b>14,1%</b> e a razão entre pontos sucessivos é <b>2,662</b>. Qual é a vazão em 75%?',ans:37.6,tol:0.3,unit:'%',
+ why:'14,1 × 2,662 ≈ 37,5; o gráfico indica 37,6%.'},
+{lv:3,t:'caract',s:'39',type:'num',q:'Igual porcentagem: em 25% de abertura a vazão é <b>5,3%</b>. Usando a razão <b>2,662</b>, qual é a vazão em 50%?',ans:14.1,tol:0.2,unit:'%',
+ why:'5,3 × 2,662 ≈ 14,1%.'},
+{lv:3,t:'caract',s:'39',type:'num',q:'Se o padrão da igual porcentagem continuar, qual é a vazão em <b>100%</b> de abertura? (parta de 37,6% em 75% e use a razão 2,662)',ans:100,tol:1,unit:'%',
+ why:'37,6 × 2,662 ≈ 100%: com a válvula totalmente aberta, a vazão é a máxima.'},
+{lv:3,t:'caract',s:'39',type:'num',q:'Na igual porcentagem, quantos pontos percentuais a vazão aumenta ao abrir de 50% para 75%?',ans:23.5,tol:0.2,unit:'pontos',
+ why:'37,6 − 14,1 = 23,5 pontos. De 25% para 50% o ganho foi só 8,8 pontos.'},
+{lv:3,t:'caract',s:'39',q:'Compare os ganhos de vazão a cada 25% de curso. Qual afirmação está correta?',
+ o:['Na linear o ganho é sempre 25 pontos; na igual porcentagem cresce (8,8 → 23,5 pontos)','Nas duas o ganho é sempre igual','Na igual porcentagem o ganho diminui conforme a válvula abre','Na linear o ganho cresce e na igual porcentagem é constante'],a:0,
+ why:'Linear: 25→50→75 (ganho fixo). Igual %: 5,3→14,1→37,6 (ganhos de 8,8 e 23,5 pontos).'},
+{lv:3,t:'caract',s:'39',type:'num',q:'Calcule a razão entre as vazões da igual porcentagem em 50% e em 25% (14,1 ÷ 5,3). Use duas casas decimais.',ans:2.66,tol:0.02,unit:'×',
+ why:'14,1 ÷ 5,3 ≈ 2,66, confirmando a razão de 2,662 do material.'},
+{lv:3,t:'segur',s:'40',q:'A válvula de um trocador precisa <b>ABRIR</b> se faltar ar comprimido. Qual montagem do atuador atende?',
+ o:['Ar na câmara superior e molas na inferior','Ar na câmara inferior e molas na superior','Ar nas duas câmaras, sem molas','Sem ar e sem molas, só com volante'],a:0,
+ why:'Molas na câmara inferior empurram o diafragma para cima quando falta ar: a válvula abre.'},
+{lv:3,t:'segur',s:'40',q:'A válvula alimenta um tanque que não pode transbordar; sem ar ela deve <b>FECHAR</b>. Qual montagem escolher?',
+ o:['Ar na câmara inferior e molas na superior','Ar na câmara superior e molas na inferior','Só com volante, sem atuador','Qualquer montagem, o posicionador decide'],a:0,
+ why:'Ar embaixo e molas em cima: falha de ar, válvula fecha, protegendo o tanque.'},
+{lv:3,t:'dim',s:'34',q:'Qual par de gravações pertence à <b>mesma norma</b> e usa unidades coerentes?',
+ o:['4 (polegadas) e 300 (libras)','DN 50 (mm) e 300 (libras)','4 (polegadas) e PN 16 (bar)','DN 50 (mm) e 300 (polegadas)'],a:0,
+ why:'Americana: polegada + libra (4 / 300). Europeia: mm + bar (DN 50 / PN 16).'},
+{lv:3,t:'dim',s:'33 e 34',q:'Aplicando a mesma regra de leitura, o que significa a gravação “<b>DN 100 / PN 40</b>”?',
+ o:['Diâmetro de 100 mm e classe de pressão de 40 bar','100 polegadas e 40 libras','100 bar e 40 mm','Classe 100 de vazamento e 40 °C'],a:0,
+ why:'DN = diâmetro em mm; PN = classe de pressão em bar (norma europeia).'},
+{lv:3,t:'espec',s:'31 a 36',q:'Qual é a ordem do roteiro da aula para chegar à especificação?',
+ o:['Dados do processo (P1/P2) → folha de especificação → diâmetro e classe de pressão → materiais','Materiais → diâmetro → dados do processo → folha','Folha de dados do fornecedor → dados do processo → materiais → diâmetro','Diâmetro → materiais → folha → dados do processo'],a:0,
+ why:'Processo (31), comprador × fornecedor (32), dimensionais (33–35) e construtivas (36).'},
+{lv:3,t:'acess',s:'26',q:'A planta comunica os instrumentos por <b>profibus</b>. Qual posicionador deve ser especificado?',
+ o:['Eletrônico-digital','Eletrônico-analógico','Eletropneumático','Pneumático'],a:0,
+ why:'O eletrônico-digital opera com protocolos de rede, como fieldbus e profibus.'},
+{lv:3,t:'acess',s:'26',q:'O controlador envia <b>3 a 15 psi</b>, mas o comprador especificou um posicionador eletropneumático. Qual é o erro?',
+ o:['O eletropneumático recebe 4 a 20 mA; para 3 a 15 psi o certo é o pneumático','Nenhum, o eletropneumático aceita qualquer sinal','Deveria ser eletrônico-digital, que recebe psi','O erro é na classe de pressão do corpo'],a:0,
+ why:'3 a 15 psi é sinal do posicionador pneumático; o eletropneumático recebe 4 a 20 mA.'},
+{lv:3,t:'acess',s:'lab. do posicionador',type:'num',q:'Considere a faixa padrão linear: <b>4 mA = 0%</b> e <b>20 mA = 100%</b> do curso. Com <b>12 mA</b>, qual é a abertura?',ans:50,tol:0.5,unit:'%',
+ why:'(12 − 4) ÷ (20 − 4) × 100 = 8 ÷ 16 × 100 = 50%.'},
+{lv:3,t:'acess',s:'lab. do posicionador',type:'num',q:'Na mesma faixa (4 mA = 0%, 20 mA = 100%), qual é a abertura com <b>8 mA</b>?',ans:25,tol:0.5,unit:'%',
+ why:'(8 − 4) ÷ 16 × 100 = 25%.'},
+{lv:3,t:'acess',s:'26',type:'num',q:'Considere o posicionador pneumático com faixa linear <b>3 psi = 0%</b> e <b>15 psi = 100%</b>. Qual é a abertura com <b>9 psi</b>?',ans:50,tol:0.5,unit:'%',
+ why:'(9 − 3) ÷ (15 − 3) × 100 = 6 ÷ 12 × 100 = 50%.'},
+{lv:3,t:'espec',s:'37',q:'A folha está pronta, mas faltam a <b>posição de segurança</b> e a <b>classe de vedação</b>. O que fazer?',
+ o:['Completar esses dados antes de enviar ao fornecedor','Enviar assim mesmo, o fornecedor escolhe','Retirar os campos da folha','Usar os valores da última compra sem conferir'],a:0,
+ why:'Uma especificação incompleta não deve ser tratada como pronta para compra.'},
+{lv:3,t:'constr',s:'36',q:'Para exigir uma classe de vazamento e um corpo flangeado classe 600 lb, quais normas citar?',
+ o:['FCI 70.2 e ANSI B16.34','ASTM e AISI 316','ANSI B16.34 e AISI 304','FCI 70.2 e ASTM'],a:0,
+ why:'FCI 70.2 para classes de vazamento; ANSI B16.34 para corpos flangeados (150 a 2.500 lb).'},
+{lv:3,t:'acess',s:'26 a 40',q:'Qual afirmação está <b>INCORRETA</b>?',
+ o:['O posicionador pneumático recebe sinal de 4 a 20 mA','O corpo bipartido facilita a troca das vedações','Na linear, 25% de curso dá 25% de vazão','Ar em cima e molas embaixo: falha de ar, válvula abre'],a:0,
+ why:'O posicionador pneumático recebe 3 a 15 psi. As outras afirmações estão corretas.'},
+{lv:3,t:'atuad',s:'27',q:'O técnico corta o ar de um atuador tipo pistão e vê a haste voltar. Qual é a explicação?',
+ o:['Sem ar, a mola distende e empurra a haste de volta','O posicionador puxa a haste eletricamente','O braço rotativo trava a haste','O filtro regulador inverte o ar'],a:0,
+ why:'Ao retirar o ar, a mola distende e a haste retorna.'}
+];
+
+const LV=[
+  {n:'Fácil',c:'var(--lv0)',d:'Lembrar: acessórios, P1 e P2, unidades e o fluxo comprador × fornecedor.'},
+  {n:'Médio',c:'var(--lv1)',d:'Entender: tipos de posicionador, atuador, corpo bipartido, DN/PN e WCB.'},
+  {n:'Difícil',c:'var(--lv2)',d:'Analisar: sinal máximo, falha de ar, curvas de vazão e normas.'},
+  {n:'Muito difícil',c:'var(--lv3)',d:'Avaliar: cálculos de vazão e sinal, casos de compra e escolha da montagem.'}
+];
+const TOP={acess:'Acessórios e posicionador',atuad:'Atuador',corpo:'Corpo',proc:'Informações do processo',espec:'Folha de especificação',dim:'Diâmetro e classe de pressão',constr:'Materiais e normas',caract:'Característica de vazão',segur:'Posição de segurança'};
+
+const SUMMARY=[
+ ['Acessórios (slides 25 e 28)','Ficam na parte externa da válvula e se ligam ao atuador por tubos pneumáticos ou hidráulicos. Exemplos: volante (acionamento manual), válvula solenoide (libera ou bloqueia o ar com tensão elétrica), filtro regulador (trata e regula o ar) e posicionador. Nas rotativas, os mais usados são posicionadores e eletroválvulas.'],
+ ['Posicionador (slides 26 e 29)','Posiciona a haste conforme o sinal de controle e corrige a posição por acoplamento mecânico ou magnético. Tipos: pneumático (3 a 15 psi), eletropneumático (4 a 20 mA), eletrônico-analógico (4 a 20 mA) e eletrônico-digital (fieldbus ou profibus). Com suprimento de 40 psi, o sinal ao atuador nunca passa de 40 psi.'],
+ ['Atuador (slides 26 e 27)','Gera a força que move as partes internas. Lineares: mola-diafragma. Maioria das rotativas: pistão (cilindro, mola, haste, diafragma e braço do movimento rotativo, que converte o movimento linear em rotativo). Com ar a mola comprime e a haste avança; sem ar a mola distende e a haste retorna.'],
+ ['Corpo (slides 24 e 28)','Parte conectada à tubulação. A esfera bipartida (corpo principal + tampo, castelo integrado) facilita limpeza e troca das vedações. Exemplo de rotativa com obturador semiesférico.'],
+ ['Processo e documentos (slides 30 a 32)','Vazão, pressão e temperatura em máximo, normal e mínimo, na entrada (P1) e na saída (P2). O comprador envia a folha de especificação; o fornecedor responde com folha de dados e manual técnico.'],
+ ['Dimensionais (slides 33 a 35)','Diâmetro: polegada (americana) ou mm (europeia). Classe de pressão: libras (americana) ou bar (europeia), ligada à espessura das paredes. DN 50 / PN 16 = 50 mm e 16 bar; 4 / 300 = 4" e 300 lb (cerca de 50 bar). Válvula menor que a tubulação usa redução.'],
+ ['Construtivas e normas (slide 36)','WCB (ASTM): W = boa soldagem, C = aço fundido/carbono, B = classe mecânica B. Internos (sede, obturador, guias, gaiola) em inox AISI 304 ou 316. FCI 70.2: classes de vazamento e testes de vedação. ANSI B16.34: corpos flangeados, roscados e solda de topo, de 150 a 2.500 lb.'],
+ ['Folha de especificação (slide 37)','Tipo de controle, tipo de válvula, pressão (P1 e P2), temperatura, vazão (máx., normal, mín.), tipo de fluido, atuador, acessórios, posição de segurança, característica de vazão, coeficiente de vazão e classe de vedação.'],
+ ['Característica de vazão (slides 38 e 39)','Linear: 25/50/75% de curso → 25/50/75% de vazão. Igual porcentagem: 25/50/75% → 5,3 / 14,1 / 37,6%, razão de 2,662 entre os pontos.'],
+ ['Posição de segurança (slide 40)','Ar na câmara inferior e molas na superior: falha de ar, válvula fecha. Ar na câmara superior e molas na inferior: falha de ar, válvula abre.']
+];
+
+/* ============================ ESTADO ============================ */
+const KEY='simuladoValvulas_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,hist}))}catch(e){}};
+const saved=load();
+let cfg=Object.assign({lv:[true,true,true,true],qty:20,mode:'treino'},saved.cfg||{});
+let hist=Array.isArray(saved.hist)?saved.hist:[];
+let R=null, confirmOpen=false;
+
+const app=document.getElementById('app');
+const L='ABCDEFGH';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const parseNum=s=>{s=String(s).trim().replace(/\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s.replace(/[^\d.\-]/g,''))};
+const countLv=i=>Q.filter(q=>q.lv===i).length;
+
+/* ============================ INÍCIO ============================ */
+function renderStart(){
+  R=null;confirmOpen=false;
+  const sel=cfg.lv.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  const pool=Q.filter(q=>cfg.lv[q.lv]).length;
+  const n=cfg.qty==='all'?pool:Math.min(cfg.qty,pool);
+  app.innerHTML=`
+  <section class="block">
+    <div class="bhead"><h2>Montar simulado</h2><span class="mono muted">${Q.length} questões no banco</span></div>
+    <div class="bbody">
+      <div class="field"><span class="label">Níveis de dificuldade</span>
+        <div class="levels">${LV.map((l,i)=>`
+          <button class="lvc" style="--c:${l.c}" aria-pressed="${cfg.lv[i]}" data-lv="${i}">
+            <span class="top"><b>${l.n}</b><span class="check"></span></span>
+            <span class="n">${countLv(i)} questões</span>
+            <small>${l.d}</small>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><span class="label">Quantidade</span>
+          <div class="seg">${[10,20,40,'all'].map(v=>`<button data-qty="${v}" aria-pressed="${cfg.qty===v}">${v==='all'?'Todas':v}</button>`).join('')}</div>
+        </div>
+        <div class="field"><span class="label">Modo</span>
+          <div class="seg">
+            <button data-mode="treino" aria-pressed="${cfg.mode==='treino'}">Treino</button>
+            <button data-mode="prova" aria-pressed="${cfg.mode==='prova'}">Prova</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">${cfg.mode==='treino'?'Treino: você vê se acertou e a explicação logo após cada resposta.':'Prova: responda tudo, mude respostas se quiser e veja a nota e o gabarito comentado no final.'} As questões aparecem em ordem crescente de dificuldade.</p>
+      <div class="actions">
+        <button class="btn" id="go" ${sel.length?'':'disabled'}>Começar ${n} questões</button>
+        ${sel.length?'':'<span class="hint">Escolha pelo menos um nível.</span>'}
+      </div>
+    </div>
+  </section>
+  ${hist.length?`<section class="block"><div class="bhead"><h2>Últimos resultados</h2></div><div class="bbody"><div class="hist">${hist.map(h=>`<div><span>${h.d} · ${h.mode} · ${h.lvs}</span><span>${fmt(h.nota)} / 10 · ${h.ok}/${h.n}</span></div>`).join('')}</div></div></section>`:''}
+  <details class="sum"><summary>Resumo do conteúdo para revisar</summary>
+    <div class="sumgrid">${SUMMARY.map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>
+  </details>`;
+  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lv;cfg.lv[i]=!cfg.lv[i];persist();renderStart();focusSel(`[data-lv="${i}"]`)});
+  app.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{const v=b.dataset.qty;cfg.qty=v==='all'?'all':+v;persist();renderStart();focusSel(`[data-qty="${v}"]`)});
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;persist();renderStart();focusSel(`[data-mode="${cfg.mode}"]`)});
+  const go=document.getElementById('go');if(go)go.onclick=()=>startRun(buildSet());
+}
+function focusSel(s){const e=app.querySelector(s);if(e)e.focus()}
+
+/* escolhe questões proporcionalmente aos níveis marcados */
+function buildSet(){
+  const sel=cfg.lv.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  const by=sel.map(i=>shuffle(Q.filter(q=>q.lv===i)));
+  const total=by.reduce((s,a)=>s+a.length,0);
+  const n=cfg.qty==='all'?total:Math.min(cfg.qty,total);
+  const take=sel.map(()=>0);let k=0;
+  while(take.reduce((s,x)=>s+x,0)<n){if(take[k]<by[k].length)take[k]++;k=(k+1)%sel.length}
+  return by.flatMap((a,i)=>a.slice(0,take[i]));
+}
+
+/* ============================ EXECUÇÃO ============================ */
+function prep(q){
+  if(q.type==='num')return {q};
+  if(q.type==='tf')return {q,opts:[{t:'Verdadeiro',ok:q.a===true},{t:'Falso',ok:q.a===false}]};
+  return {q,opts:shuffle(q.o.map((t,i)=>({t,ok:i===q.a})))};
+}
+function startRun(list){
+  R={items:list.map(prep),i:0,ans:list.map(()=>null),lock:list.map(()=>false),mode:cfg.mode,t0:Date.now()};
+  renderQ();
+}
+function isRight(it,a){
+  if(a===null||a===undefined||a==='')return false;
+  if(it.q.type==='num'){const v=parseNum(a);return !isNaN(v)&&Math.abs(v-it.q.ans)<=(it.q.tol??0.05)}
+  return !!it.opts[a].ok;
+}
+function rightText(it){
+  if(it.q.type==='num')return `${fmt(it.q.ans)} ${it.q.unit}`;
+  const k=it.opts.findIndex(o=>o.ok);return `${L[k]}) ${it.opts[k].t}`;
+}
+function ansText(it,a){
+  if(a===null||a==='')return 'sem resposta';
+  if(it.q.type==='num')return `${a} ${it.q.unit}`;
+  return `${L[a]}) ${it.opts[a].t}`;
+}
+
+function renderQ(){
+  const it=R.items[R.i],q=it.q,n=R.items.length,lv=LV[q.lv],a=R.ans[R.i];
+  const treino=R.mode==='treino',locked=treino&&R.lock[R.i];
+  const answered=R.ans.filter(x=>x!==null&&x!=='').length;
+  let body='';
+  if(q.type==='num'){
+    body=`<div class="numrow">
+      <input id="num" inputmode="decimal" autocomplete="off" aria-label="Sua resposta" value="${a??''}" ${locked?'disabled':''} placeholder="ex.: 12,5">
+      <span class="mono">${q.unit}</span>
+      ${treino&&!locked?'<button class="btn" id="chk">Conferir</button>':''}
+    </div>`;
+  }else{
+    body=`<div class="opts" role="group" aria-label="Alternativas">${it.opts.map((o,k)=>{
+      let c='';
+      if(locked){if(o.ok)c='right';else if(a===k)c='wrong'}
+      else if(a===k)c='sel';
+      return `<button class="opt ${c}" data-k="${k}" ${locked?'disabled':''} aria-pressed="${a===k}"><span class="k">${L[k]}</span><span>${o.t}</span></button>`}).join('')}</div>`;
+  }
+  let fb='';
+  if(locked){
+    const ok=isRight(it,a);
+    fb=`<div class="fb" style="--c:var(${ok?'--ok':'--no'})" role="status"><b class="t">${ok?'Correto':'Incorreto'}</b>
+      ${ok?'':`<p>Resposta certa: <b>${rightText(it)}</b></p>`}<p>${q.why}</p><p class="mono muted">Revise: slide ${q.s}</p></div>`;
+  }
+  const last=R.i===n-1;
+  let nav;
+  if(treino){
+    nav=`<div class="actions"><button class="btn" id="next" ${locked?'':'disabled'}>${last?'Ver resultado':'Próxima questão'}</button>
+      <button class="btn ghost" id="quit">Encerrar</button></div>`;
+  }else{
+    nav=`<div class="actions">
+      <button class="btn ghost" id="prev" ${R.i===0?'disabled':''}>Anterior</button>
+      ${last?'':'<button class="btn" id="next">Próxima</button>'}
+      <button class="btn ${last?'':'ghost'}" id="deliver">Entregar prova</button>
+      <button class="btn ghost" id="quit">Encerrar</button></div>
+      ${confirmOpen?`<div class="confirm" role="alert"><span>${n-answered} questão(ões) sem resposta. Entregar mesmo assim?</span>
+        <span class="actions"><button class="btn warn" id="cyes">Entregar</button><button class="btn ghost" id="cno">Continuar respondendo</button></span></div>`:''}
+      <div class="field"><span class="label">Ir para a questão</span><div class="qgrid">${R.items.map((_,k)=>`<button data-go="${k}" class="${R.ans[k]!==null&&R.ans[k]!==''?'ans':''} ${k===R.i?'cur':''}" aria-label="Questão ${k+1}">${k+1}</button>`).join('')}</div></div>`;
+  }
+  app.innerHTML=`<section class="block">
+    <div class="bhead"><h2>Questão ${R.i+1} de ${n}</h2><span class="mono muted">${R.mode==='treino'?'Treino':'Prova'} · ${answered} respondidas</span></div>
+    <div class="bbody">
+      <div class="progress" aria-hidden="true"><i style="width:${(R.i+1)/n*100}%"></i></div>
+      <div class="qmeta"><span class="chip lv" style="--c:${lv.c}">${lv.n}</span><span class="chip">${TOP[q.t]}</span>${q.type==='tf'?'<span class="chip">V ou F</span>':''}${q.type==='num'?'<span class="chip">Cálculo</span>':''}</div>
+      <h2 class="qtext">${q.q}</h2>
+      ${body}${fb}${nav}
+    </div></section>`;
+  bindQ();
+}
+function bindQ(){
+  const it=R.items[R.i],treino=R.mode==='treino';
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  const num=document.getElementById('num');
+  if(num){
+    num.oninput=()=>{R.ans[R.i]=num.value.trim()===''?null:num.value.trim();if(!treino)updateGridMark()};
+    num.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(treino)check();else if(R.i<R.items.length-1)move(1)}};
+    if(!R.lock[R.i])num.focus();
+  }
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('chk',check);
+  on('next',()=>{if(treino&&R.i===R.items.length-1)finish();else move(1)});
+  on('prev',()=>move(-1));
+  on('quit',()=>{R=null;renderStart()});
+  on('deliver',()=>{const left=R.ans.filter(x=>x===null||x==='').length;if(left){confirmOpen=true;renderQ();focusSel('#cyes')}else finish()});
+  on('cyes',finish);
+  on('cno',()=>{confirmOpen=false;renderQ()});
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{R.i=+b.dataset.go;confirmOpen=false;renderQ()});
+  if(treino&&R.lock[R.i])focusSel('#next');
+}
+function updateGridMark(){const b=app.querySelector(`[data-go="${R.i}"]`);if(b)b.classList.toggle('ans',R.ans[R.i]!==null)}
+function choose(k){
+  if(R.mode==='treino'){if(R.lock[R.i])return;R.ans[R.i]=k;R.lock[R.i]=true}
+  else R.ans[R.i]=k;
+  renderQ();
+  if(R.mode==='prova')focusSel(`.opt[data-k="${k}"]`);
+}
+function check(){const v=R.ans[R.i];if(v===null||isNaN(parseNum(v))){const n=document.getElementById('num');if(n){n.focus();n.style.borderColor='var(--no)'}return}R.lock[R.i]=true;renderQ()}
+function move(d){R.i=Math.max(0,Math.min(R.items.length-1,R.i+d));confirmOpen=false;renderQ();window.scrollTo({top:0})}
+
+document.addEventListener('keydown',e=>{
+  if(!R||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const it=R.items[R.i];if(!it||!it.opts)return;
+  const k='abcdefgh'.indexOf(e.key.toLowerCase());const d='12345678'.indexOf(e.key);
+  const idx=k>=0?k:d;
+  if(idx>=0&&idx<it.opts.length){e.preventDefault();choose(idx)}
+});
+
+/* ============================ RESULTADO ============================ */
+function finish(){
+  confirmOpen=false;
+  const n=R.items.length,hits=R.items.map((it,i)=>isRight(it,R.ans[i]));
+  const ok=hits.filter(Boolean).length,nota=Math.round(ok/n*100)/10;
+  const secs=Math.round((Date.now()-R.t0)/1000);
+  const lvs=[...new Set(R.items.map(it=>it.q.lv))].map(i=>LV[i].n).join(', ');
+  hist.unshift({d:new Date().toLocaleDateString('pt-BR'),mode:R.mode==='treino'?'Treino':'Prova',lvs,nota,ok,n});
+  hist=hist.slice(0,6);persist();
+  const byLv=LV.map((l,i)=>{const ids=R.items.map((it,k)=>it.q.lv===i?k:-1).filter(k=>k>=0);return {l,tot:ids.length,ok:ids.filter(k=>hits[k]).length}}).filter(x=>x.tot);
+  const byT={};R.items.forEach((it,k)=>{const t=byT[it.q.t]=byT[it.q.t]||{ok:0,tot:0};t.tot++;if(hits[k])t.ok++});
+  const tc=nota>=7?'var(--ok)':nota>=5?'var(--lv2)':'var(--no)';
+  const msg=nota>=9?'Excelente domínio do conteúdo.':nota>=7?'Bom resultado. Revise os temas em que errou.':nota>=5?'Na média. Use o resumo e refaça os erros.':'Revise o resumo do conteúdo e tente de novo pelo nível fácil.';
+  const weak=Object.entries(byT).filter(([,v])=>v.ok<v.tot).sort((a,b)=>a[1].ok/a[1].tot-b[1].ok/b[1].tot);
+  const wrong=R.items.filter((_,k)=>!hits[k]).map(it=>it.q);
+  const run=R;
+  app.innerHTML=`
+  <section class="block"><div class="bhead"><h2>Resultado</h2><span class="mono muted">${run.mode==='treino'?'Treino':'Prova'} · ${Math.floor(secs/60)} min ${secs%60} s</span></div>
+    <div class="bbody">
+      <div class="score"><div class="gauge" style="--c:${tc}">${fmt(nota)}<small> / 10</small></div>
+        <div><p><b>${ok} de ${n}</b> questões corretas.</p><p class="muted">${msg}</p></div></div>
+      <div class="field"><span class="label">Por nível</span><div class="bars">${byLv.map(x=>`<div class="bar" style="--c:${x.l.c}"><span>${x.l.n}</span><span class="tr"><i style="width:${x.ok/x.tot*100}%"></i></span><span class="v">${x.ok}/${x.tot}</span></div>`).join('')}</div></div>
+      <div class="field"><span class="label">Por tema</span><div class="bars">${Object.entries(byT).map(([t,v])=>`<div class="bar" style="--c:var(--accent)"><span>${TOP[t]}</span><span class="tr"><i style="width:${v.ok/v.tot*100}%"></i></span><span class="v">${v.ok}/${v.tot}</span></div>`).join('')}</div></div>
+      ${weak.length?`<p class="hint">Temas para revisar primeiro: <b>${weak.slice(0,3).map(([t])=>TOP[t]).join(', ')}</b>.</p>`:''}
+      <div class="actions">
+        ${wrong.length?`<button class="btn" id="redo">Refazer só os ${wrong.length} erros</button>`:''}
+        <button class="btn ${wrong.length?'ghost':''}" id="again">Novo simulado</button>
+      </div>
+    </div></section>
+  <section class="block"><div class="bhead"><h2>Gabarito comentado</h2>
+      <div class="seg"><button data-f="all" aria-pressed="true">Todas</button><button data-f="no" aria-pressed="false">Só erros</button></div></div>
+    <div class="bbody"><div class="rev" id="rev"></div></div></section>`;
+  const drawRev=f=>{document.getElementById('rev').innerHTML=run.items.map((it,k)=>{
+    if(f==='no'&&hits[k])return '';
+    const h=hits[k];
+    return `<div class="ri" style="--c:var(${h?'--ok':'--no'})">
+      <div class="qmeta"><span class="chip">${k+1}</span><span class="chip lv" style="--c:${LV[it.q.lv].c}">${LV[it.q.lv].n}</span><span class="chip">${TOP[it.q.t]}</span></div>
+      <p>${it.q.q}</p>
+      <p class="yn">Sua resposta: <span class="${h?'okc':'noc'}">${ansText(it,run.ans[k])}</span>${h?'':` · Certa: <span class="okc">${rightText(it)}</span>`}</p>
+      <p class="muted">${it.q.why} <span class="mono">(slide ${it.q.s})</span></p></div>`}).join('')||'<p class="muted">Nenhum erro. Parabéns!</p>'};
+  drawRev('all');
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRev(b.dataset.f)});
+  const redo=document.getElementById('redo');if(redo)redo.onclick=()=>{R=null;startRun(wrong);window.scrollTo({top:0})};
+  document.getElementById('again').onclick=()=>{renderStart();window.scrollTo({top:0})};
+  R=null;window.scrollTo({top:0});
+}
+
+renderStart();
+</script>
+</body>
+</html>
