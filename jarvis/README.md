@@ -21,12 +21,6 @@ Claude (Anthropic) como "cérebro".
   execute tudo de uma vez depois com um comando curto.
 - **Interface visual**: uma janela mostra o status (ligando/ouvindo/pensando/falando), uso de
   CPU/RAM em tempo real, o último comando e o relógio.
-- **Painel de controle web**: um site local (`http://localhost:5000`), com visual
-  profissional (tema escuro, navegação lateral) e várias páginas: **Dashboard** (status ao
-  vivo, CPU/RAM, contadores de comandos/lembretes/rotinas), **Chat** (conversar por texto
-  pelo navegador), **Memória** (ver e apagar o que o Jarvis lembra de você), **Lembretes**
-  (criar, ver e remover), **Rotinas** (criar, executar e remover) e **Histórico** (últimas
-  conversas registradas).
 - **Guarda tudo num banco de dados local** (SQLite) — memórias, lembretes, rotinas e histórico
   de conversas, incluindo a ferramenta "mostra meu histórico de comandos".
 - **Controla dispositivos inteligentes** (luzes, tomadas, etc.) via
@@ -95,20 +89,7 @@ python -m jarvis.main --modo voz
 No modo voz, **bata palma** para chamar o Jarvis — ele toca um bipe curto e já escuta o
 comando. A detecção se ajusta sozinha ao barulho do ambiente (mede o ruído de fundo por um
 instante antes de esperar a palma), então normalmente não precisa configurar nada. Uma janela
-visual e o painel web (`http://localhost:5000`, abre sozinho no navegador) sobem junto — para
-rodar sem eles, use `--sem-interface` e/ou `--sem-painel`. No painel também dá pra ativar a
-escuta na hora clicando em "Ativar agora" no reator central, sem precisar bater palma.
-
-### Instalando o painel como um app (não só uma aba do navegador)
-
-O painel é um PWA (Progressive Web App) — dá pra instalar como um aplicativo de verdade no
-Windows, com ícone próprio e janela sem barra de endereço, em vez de ficar preso numa aba:
-
-1. Abra `http://localhost:5000` no Edge (ou Chrome).
-2. Clique no ícone de instalar que aparece na barra de endereço (um monitorzinho com seta pra
-   baixo) — ou vá em **⋯ (menu) → Aplicativos → Instalar este site como um aplicativo**.
-3. Pronto — o Jarvis aparece no Menu Iniciar e na Área de Trabalho como um app separado, com
-   ícone próprio, sem abas nem barra de endereço.
+visual sobe junto — para rodar sem ela, use `--sem-interface`.
 
 Diga "sair" (texto) ou "sair"/"tchau" (voz) para encerrar.
 
@@ -177,9 +158,6 @@ para comandos simples).
 - **Interface visual**: usa Tkinter, que já vem junto com o Python no instalador oficial do
   Windows — não precisa instalar nada a mais. Se por algum motivo faltar, rode com
   `--sem-interface`.
-- **Painel web**: um servidor Flask local (só acessível do seu próprio PC, em
-  `localhost:5000`) — não expõe nada pra internet. É a mesma aplicação Python do Jarvis, sem
-  serviço separado pra instalar ou manter.
 - **Banco de dados**: um arquivo SQLite em `dados/jarvis.db` (criado automaticamente),
   guardando memórias, lembretes, rotinas e histórico. Não vai pro Git (está no
   `.gitignore`) — é local da sua máquina.
